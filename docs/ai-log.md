@@ -1,0 +1,71 @@
+# AI usage log
+
+Tool: Claude (chat, connected to the project folder).
+
+---
+
+## 00 — Planning (before writing code)
+
+Chat in Bangla. I used AI to read the brief with me and review my plan, not to write code.
+Topics I asked about, in order:
+
+- Summarize the brief: screens, states, must-haves, rules, deliverables.
+- How to work with AI so I make the decisions and AI implements small, scoped steps.
+- Mock data: JSON file vs API — how a Dio interceptor answers with `handler.resolve`.
+- Where interceptors belong (core vs feature). My AuthInterceptor-in-core habit is fine because it is cross-cutting; the notices mock interceptor is feature-specific.
+- Freezed 3 vs equatable / Dart 3 sealed classes; brief requires freezed + riverpod codegen, so I follow it.
+- Git workflow: branch per phase, conventional commits, no squash merge.
+- dio vs http, l10n basics, `build.yaml` `field_rename: snake` vs `@JsonKey`.
+- Local storage: I chose **Hive** (`hive_ce`, the maintained fork) because I have used Hive before.
+- Keep it simple: no use-case layer, no extra abstractions, default `flutter_lints`.
+
+Decisions I made: Hive for read IDs, `connectivity_plus` kept, fpdart added for functional programming and better error handling, notices JSON stays at `assets/notices.json`.
+
+---
+
+## 01 — Mock data
+
+**Prompt**
+
+> Please make full data json according to the docs and follow the json structure.
+
+(Context agreed before: 12 notices, keep the 5 from the brief, mix all 3 categories and read/unread, full ISO `published_at`, a `link` on 1–2 notices for the attachment-chip bonus.)
+
+**Result:** `assets/notices.json` — 12 notices, 6 unread, 4 per category, `link` on n_006 and n_007.
+
+**Checked:** _(fill in: Bangla text of n_001–n_005 against the brief PDF)_
+
+---
+
+## 02 — App shell (theme, Hive, l10n, router)
+
+**Prompt**
+
+> Project - setup:
+> theme:
+> use material 3 light + dark mode. build color platte from the suggested  colors code in docs - #0891B2 #E6F6FA #0F2530 #E5484D.
+> spacing (padding, margin, gap) will also come from the theme using a ThemeExtension (AppSpacing: xs 4, sm 8, md 16, lg 24). no hard-coded spacing values in widgets.
+>
+> main.dart:
+> initialized hive and easy_localization. for Hive open a box named "notices" and easy_localization (en+bn) follow the standard practices.
+>
+> Router: currently we will have only one screen, features/notices/presentation/screens/notices_screen.dart. configure the router path and it will provide via riverpod codegen.
+>
+> translation:
+> add assest/translation/en.json + bn.json withonly the app title key.
+>
+> don't add any other packages without asking.
+
+
+**Result:** `main.dart`, `app.dart`, `core/theme/{app_colors,app_spacing,app_theme}.dart`, `core/router/app_router.dart`, `core/storage/hive_boxes.dart`, placeholder `NoticesScreen`, `en.json` / `bn.json`.
+
+
+---
+
+## 03 — Route names in one place
+
+**Prompt**
+
+> app er route name gula screen er vetor rakha hoise, eta valo practice na, route er name gula declarer jonno alada ekta class niye oikhane static akare likho
+
+**Result:** Added `core/router/app_routes.dart` (`AppRoutes.noticesPath`, `AppRoutes.noticesName`). Router uses it; removed the path/name constants from `NoticesScreen`.

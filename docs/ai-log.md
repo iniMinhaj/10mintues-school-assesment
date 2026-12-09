@@ -113,3 +113,13 @@ _Written in Bangla; tidied into English for this log._
 > we also need a mapper class which convert NoticeModel class to NoticeEntity, here please Extension method
 
 **Result:** `features/notices/data/mapper/notice_mapper.dart` with `NoticeModel.toEntity()` and `List<NoticeModel>.toEntities()`. Category string → `NoticeCategory`, unknown values fall back to `general`.
+
+---
+
+## 08 — Data: mock DB and mock interceptor
+
+I designed the core concept of the interceptor, and used AI to write the code based on my design.
+
+**Design (mine):** see `docs/decisions.md` → "Mock DB uses Map, not model" and "Why a Dio mock interceptor".
+
+**Result:** `features/notices/data/mock/mock_notice_db.dart` (loads `notices.json` once, keeps notices as maps in memory, fail-once debug switches) and `features/notices/data/mock/notices_mock_interceptor.dart` (answers GET /notices (+ ?filter=unread), POST /notices/{id}/read and POST /notices/read-all with `handler.resolve`, or a 500 with `handler.reject` when a switch is on). I asked AI to simplify the first version, adapted the mock DB (method name, asset path constant) and went through every part until I understood it.

@@ -5,9 +5,7 @@ import 'app_spacing.dart';
 
 abstract final class AppTheme {
   static ThemeData get light => _build(
-    ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-    ).copyWith(
+    ColorScheme.fromSeed(seedColor: AppColors.primary).copyWith(
       primary: AppColors.primary,
       onPrimary: AppColors.white,
       primaryContainer: AppColors.primaryTint,

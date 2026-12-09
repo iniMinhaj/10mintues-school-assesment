@@ -92,3 +92,24 @@ _Written in Bangla; tidied into English for this log._
 > ekhane kuno json serialization er jonno extra method thakbe na.
 
 **Result:** `NoticeEntity` (freezed, no `fromJson`/`toJson`) and `NoticeCategory` enum (`classes`, `exams`, `general`) in `features/notices/domain/entity/notice_entity.dart`.
+
+---
+
+## 06 — Data: notice model
+
+**Prompt**
+
+> now in data layer:
+> data/model/notice_model.dart: create NoticeModel class with help of freezed, copywith( ), toString() , fromJson method will be added here. Model class must follow the notices json response.
+
+**Result:** `NoticeModel` (freezed + json_serializable) in `features/notices/data/model/notice_model.dart`, fields matching each item in `notices`.
+
+---
+
+## 07 — Data: model → entity mapper
+
+**Prompt**
+
+> we also need a mapper class which convert NoticeModel class to NoticeEntity, here please Extension method
+
+**Result:** `features/notices/data/mapper/notice_mapper.dart` with `NoticeModel.toEntity()` and `List<NoticeModel>.toEntities()`. Category string → `NoticeCategory`, unknown values fall back to `general`.

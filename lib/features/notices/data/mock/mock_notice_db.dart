@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 
 class MockNoticeDb {
   List<Map<String, dynamic>> notices = [];
-  final String _assetPath = "assets/notice.json";
+  final String _assetPath = "assets/notices.json";
 
   bool failNextLoad = false;
   bool failNextSave = false;

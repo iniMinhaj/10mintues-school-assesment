@@ -4,15 +4,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 import 'app.dart';
+import 'core/network/dio_client.dart';
 import 'core/storage/hive_boxes.dart';
+import 'features/notices/data/mock/mock_notice_db.dart';
+import 'features/notices/data/mock/mock_notice_interceptor.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await EasyLocalization.ensureInitialized();
-
   await Hive.initFlutter();
   await Hive.openBox<dynamic>(HiveBoxes.notices);
+  final mockDb = MockNoticeDb();
+  await mockDb.loadNotices();
+  DioClient.instance.interceptors.add(NoticesMockInterceptor(mockDb));
 
   runApp(
     EasyLocalization(

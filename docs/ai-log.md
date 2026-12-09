@@ -69,3 +69,15 @@ Decisions I made: Hive for read IDs, `connectivity_plus` kept, fpdart added for 
 > app er route name gula screen er vetor rakha hoise, eta valo practice na, route er name gula declarer jonno alada ekta class niye oikhane static akare likho
 
 **Result:** Added `core/router/app_routes.dart` (`AppRoutes.noticesPath`, `AppRoutes.noticesName`). Router uses it; removed the path/name constants from `NoticesScreen`.
+
+---
+
+## 04 — Core network: DioClient
+
+**Prompt**
+
+> Core network layer. I already wrote `ApiClient` (`core/network/api_client.dart`) with GET and POST wrappers over Dio. Based on it and this project's goals, create a `DioClient`. It must be a singleton so the whole project has only one Dio instance.
+
+_Written in Bangla; tidied into English for this log._
+
+**Result:** `DioClient.instance` (single Dio: placeholder base URL, timeouts above the mock's 5s delay, JSON headers, debug-only logging), `ConnectivityInterceptor` (rejects with a connection error when offline, so the error state shows with internet off), `ApiEndpoints.baseUrl`. `ApiClient` now imports `DioClient`.

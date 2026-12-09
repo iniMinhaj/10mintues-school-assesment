@@ -81,3 +81,14 @@ Decisions I made: Hive for read IDs, `connectivity_plus` kept, fpdart added for 
 _Written in Bangla; tidied into English for this log._
 
 **Result:** `DioClient.instance` (single Dio: placeholder base URL, timeouts above the mock's 5s delay, JSON headers, debug-only logging), `ConnectivityInterceptor` (rejects with a connection error when offline, so the error state shows with internet off), `ApiEndpoints.baseUrl`. `ApiClient` now imports `DioClient`.
+
+---
+
+## 05 — Domain: notice entity
+
+**Prompt**
+
+> feat/notices/domain/entity/notice_entity.dart - amra amader domain layer theke suru korbo, prothome amader notice_entity ta create koro with help of freezed.
+> ekhane kuno json serialization er jonno extra method thakbe na.
+
+**Result:** `NoticeEntity` (freezed, no `fromJson`/`toJson`) and `NoticeCategory` enum (`classes`, `exams`, `general`) in `features/notices/domain/entity/notice_entity.dart`.

@@ -81,3 +81,45 @@ Decisions I made: Hive for read IDs, `connectivity_plus` kept, fpdart added for 
 _Written in Bangla; tidied into English for this log._
 
 **Result:** `DioClient.instance` (single Dio: placeholder base URL, timeouts above the mock's 5s delay, JSON headers, debug-only logging), `ConnectivityInterceptor` (rejects with a connection error when offline, so the error state shows with internet off), `ApiEndpoints.baseUrl`. `ApiClient` now imports `DioClient`.
+
+---
+
+## 05 — Domain: notice entity
+
+**Prompt**
+
+> feat/notices/domain/entity/notice_entity.dart - amra amader domain layer theke suru korbo, prothome amader notice_entity ta create koro with help of freezed.
+> ekhane kuno json serialization er jonno extra method thakbe na.
+
+**Result:** `NoticeEntity` (freezed, no `fromJson`/`toJson`) and `NoticeCategory` enum (`classes`, `exams`, `general`) in `features/notices/domain/entity/notice_entity.dart`.
+
+---
+
+## 06 — Data: notice model
+
+**Prompt**
+
+> now in data layer:
+> data/model/notice_model.dart: create NoticeModel class with help of freezed, copywith( ), toString() , fromJson method will be added here. Model class must follow the notices json response.
+
+**Result:** `NoticeModel` (freezed + json_serializable) in `features/notices/data/model/notice_model.dart`, fields matching each item in `notices`.
+
+---
+
+## 07 — Data: model → entity mapper
+
+**Prompt**
+
+> we also need a mapper class which convert NoticeModel class to NoticeEntity, here please Extension method
+
+**Result:** `features/notices/data/mapper/notice_mapper.dart` with `NoticeModel.toEntity()` and `List<NoticeModel>.toEntities()`. Category string → `NoticeCategory`, unknown values fall back to `general`.
+
+---
+
+## 08 — Data: mock DB and mock interceptor
+
+I designed the core concept of the interceptor, and used AI to write the code based on my design.
+
+**Design (mine):** see `docs/decisions.md` → "Mock DB uses Map, not model" and "Why a Dio mock interceptor".
+
+**Result:** `features/notices/data/mock/mock_notice_db.dart` (loads `notices.json` once, keeps notices as maps in memory, fail-once debug switches) and `features/notices/data/mock/notices_mock_interceptor.dart` (answers GET /notices (+ ?filter=unread), POST /notices/{id}/read and POST /notices/read-all with `handler.resolve`, or a 500 with `handler.reject` when a switch is on). I asked AI to simplify the first version, adapted the mock DB (method name, asset path constant) and went through every part until I understood it.

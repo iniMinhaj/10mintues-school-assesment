@@ -1,7 +1,7 @@
 import 'package:notice_board/core/network/api_client.dart';
 import 'package:notice_board/core/network/api_endpoints.dart';
 
-import '../model/notice_model.dart';
+import '../../model/notice_model.dart';
 
 abstract class NoticeDataSource {
   Future<List<NoticeModel>> getNotices();

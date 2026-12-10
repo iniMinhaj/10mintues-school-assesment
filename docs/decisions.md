@@ -1,5 +1,14 @@
 # Key decisions
 
+## Why MockNoticeDb (my own fake server database)
+
+In a real app, the app calls an API and the server reads a database and sends the response back: App → API → Database. This project has no real API or database, so I built both myself:
+
+- `MockNoticeDb` is my database. It loads `notices.json` from assets only once when the app starts and keeps the notices in a list in memory. That list is the real data source from then on: reading notices, mark as read and mark all read all work on it, so changes stay until the app is closed.
+- `NoticesMockInterceptor` is my API. When a fake endpoint is called, it decides what the response is and sends it back, like a server would.
+
+The app code (data source, repository, controller) doesn't know any of this is fake. It works the same way it would with a real server.
+
 ## Mock DB uses Map, not model
 
 I treat `MockNoticeDb` like the server's database, so I didn't use any model there. Everything is kept as `Map<String, dynamic>`, same as the JSON. A real server doesn't know about my app's models, it just sends JSON, so the mock should do the same.

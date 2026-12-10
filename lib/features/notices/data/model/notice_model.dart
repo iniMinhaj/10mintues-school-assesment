@@ -3,8 +3,6 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'notice_model.freezed.dart';
 part 'notice_model.g.dart';
 
-/// One item of `notices` in the API response.
-/// snake_case JSON keys are mapped by `build.yaml` (field_rename: snake).
 @freezed
 abstract class NoticeModel with _$NoticeModel {
   const factory NoticeModel({

@@ -68,7 +68,6 @@ class NoticesMockInterceptor extends Interceptor {
     handler.next(options);
   }
 
-  // 500 error = server fail (ErrorHandler এটাকে ServerFailure বানাবে)
   DioException _serverError(RequestOptions options) {
     return DioException(
       requestOptions: options,

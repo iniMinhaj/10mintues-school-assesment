@@ -1,6 +1,9 @@
 import 'package:dio/dio.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'dio_client.dart';
+
+part 'api_client.g.dart';
 
 class ApiClient {
   final Dio _dio;
@@ -33,3 +36,6 @@ class ApiClient {
     );
   }
 }
+
+@Riverpod(keepAlive: true)
+ApiClient apiClient(Ref ref) => ApiClient(dio: ref.watch(dioProvider));

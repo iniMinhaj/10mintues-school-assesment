@@ -1,7 +1,9 @@
 import 'package:notice_board/core/network/api_client.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:notice_board/core/network/api_endpoints.dart';
 
 import '../../model/notice_model.dart';
+part 'notice_datasource.g.dart';
 
 abstract class NoticeDataSource {
   Future<List<NoticeModel>> getNotices();
@@ -32,3 +34,7 @@ class NoticeDataSourceImpl implements NoticeDataSource {
     return response.data['updated'] as int;
   }
 }
+
+@Riverpod(keepAlive: true)
+NoticeDataSource noticeRemoteDataSource(Ref ref) =>
+    NoticeDataSourceImpl(apiClient: ref.watch(apiClientProvider));

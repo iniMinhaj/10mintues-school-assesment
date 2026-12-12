@@ -1,7 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'interceptors/connectivity_interceptor.dart';
+
+part 'dio_client.g.dart';
 
 abstract final class DioClient {
   static final Dio instance = _create();
@@ -33,3 +36,7 @@ abstract final class DioClient {
     return dio;
   }
 }
+
+/// The single Dio instance for the whole app.
+@Riverpod(keepAlive: true)
+Dio dio(Ref ref) => DioClient.instance;

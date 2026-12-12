@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../../core/debug/debug_switches.dart';
 import '../../../../core/network/api_endpoints.dart';
 import 'mock_notice_db.dart';
 
@@ -16,8 +17,8 @@ class NoticesMockInterceptor extends Interceptor {
     await Future.delayed(const Duration(seconds: 5));
 
     if (options.method == 'GET' && options.path == ApiEndpoints.notices) {
-      if (db.failNextLoad) {
-        db.failNextLoad = false;
+      if (DebugSwitches.failNextLoad) {
+        DebugSwitches.failNextLoad = false;
         return handler.reject(_serverError(options));
       }
 
@@ -36,8 +37,8 @@ class NoticesMockInterceptor extends Interceptor {
     }
 
     if (options.method == 'POST') {
-      if (db.failNextSave) {
-        db.failNextSave = false;
+      if (DebugSwitches.failNextSave) {
+        DebugSwitches.failNextSave = false;
         return handler.reject(_serverError(options));
       }
 

@@ -1,4 +1,9 @@
 import 'package:hive_ce/hive_ce.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../../../../../core/storage/hive_boxes.dart';
+
+part 'notice_local_datasource.g.dart';
 
 abstract class NoticeLocalDataSource {
   Set<String> getReadIds();
@@ -24,3 +29,7 @@ class NoticeLocalDataSourceImpl implements NoticeLocalDataSource {
     return box.put(_readIdsKey, ids);
   }
 }
+
+@Riverpod(keepAlive: true)
+NoticeLocalDataSource noticeLocalDataSource(Ref ref) =>
+    NoticeLocalDataSourceImpl(Hive.box(HiveBoxes.notices));

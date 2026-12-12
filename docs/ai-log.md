@@ -17,7 +17,7 @@ Topics I asked about, in order:
 - Git workflow: branch per phase, conventional commits, no squash merge.
 - dio vs http, l10n basics, `build.yaml` `field_rename: snake` vs `@JsonKey`.
 - Local storage: I chose **Hive** (`hive_ce`, the maintained fork) because I have used Hive before.
-- Keep it simple: no use-case layer, no extra abstractions, default `flutter_lints`.
+- Keep it simple: no extra abstractions, default `flutter_lints`.
 
 Decisions I made: Hive for read IDs, `connectivity_plus` kept, fpdart added for functional programming and better error handling, notices JSON stays at `assets/notices.json`.
 
@@ -123,3 +123,46 @@ I designed the core concept of the interceptor, and used AI to write the code ba
 **Design (mine):** see `docs/decisions.md` → "Mock DB uses Map, not model" and "Why a Dio mock interceptor".
 
 **Result:** `features/notices/data/mock/mock_notice_db.dart` (loads `notices.json` once, keeps notices as maps in memory, fail-once debug switches) and `features/notices/data/mock/notices_mock_interceptor.dart` (answers GET /notices (+ ?filter=unread), POST /notices/{id}/read and POST /notices/read-all with `handler.resolve`, or a 500 with `handler.reject` when a switch is on). I asked AI to simplify the first version, adapted the mock DB (method name, asset path constant) and went through every part until I understood it.
+
+---
+
+## 09 — Presentation: notices UI (widgets only)
+
+**Prompt**
+
+> According our brief , please complete the ui part for this app. Follow our theme and instruction. Use all the latest and standard design concepts.
+>
+> for showing notices:
+>
+> * use listview.builder
+> * use expansionTile for notice card OR You can make it custom or can suggest me better design approach.
+> * Make the ui smoother without any frame drop.
+> * use paintBoundary on Listview.builder if it requres
+
+**My answers to AI's questions before it started:** UI widgets only (I will write the controller myself), custom card with AnimatedSize instead of ExpansionTile, debug flags in core with a debug menu in the AppBar, EN / বাং button in the AppBar.
+
+**Result:** `NoticesView` (draws loading skeleton, error, empty / caught-up and list states from an `AsyncValue`), `NoticeCard`, `NoticeList` (ListView.builder), `NoticeFilterBar`, `NoticeSkeletonList`, `NoticeStateView`, language and debug buttons, snackbar helper, filter enum, time formatter, en/bn translations. Debug flags moved from `MockNoticeDb` to `core/debug/debug_switches.dart`. `NoticesScreen` shows the loading state until the controller is connected.
+
+---
+
+## 10 — Presentation: show the notices list (step 1)
+
+**Prompt**
+
+> okay ekhon jodi ami noties gula dekhate chai tahole amak domain/theke getNoticeUsecase ta call korte hobe riverpod er vetore?
+>
+> so eto tuku age koro, same kaj ta bloc , getx o kmne kortam ektu mapping kore dio taile amr revise dite ar concept gulo recall korte subidha hobe
+
+**Result:** `noticeRepositoryProvider` (overridden in `main.dart` with the real repository) and `getNoticesUseCaseProvider` in `presentation/providers/`, `NoticesController.build()` calling the use case, and `NoticesScreen` watching the controller. Pull to refresh and Retry reload the list. Filter, expand and mark as read are the next steps.
+
+---
+
+## 11 — Refactor: providers next to their classes
+
+**Prompt**
+
+> okay dependency gula refactor koro, sob gula jar jar layer a, breif er niyom mene only data layer ta amra override diye main niye asbo. [ r brief kintu screens er kotha specifically bolechilo, presentation layer er kotha na ] ektu reconsider kore dekhbe amra ekhane overthink korte feltesi ki na
+
+**My decision after AI reviewed it:** The brief says *screens* never import the data layer, so no override is needed. Use the common Riverpod / clean architecture style.
+
+**Result:** `dioProvider` and `apiClientProvider` in core, `noticeRemoteDataSourceProvider`, `noticeLocalDataSourceProvider` and `noticeRepositoryProvider` (typed as the domain contract) in the data layer, use case providers in `presentation/providers/` (domain stays free of Riverpod). `main.dart` no longer builds the repository or overrides anything.

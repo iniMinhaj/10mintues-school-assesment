@@ -15,6 +15,8 @@ Future<void> main() async {
   await EasyLocalization.ensureInitialized();
   await Hive.initFlutter();
   await Hive.openBox<dynamic>(HiveBoxes.notices);
+
+  // Mock server: load the JSON once and answer the API through Dio.
   final mockDb = MockNoticeDb();
   await mockDb.loadNotices();
   DioClient.instance.interceptors.add(NoticesMockInterceptor(mockDb));

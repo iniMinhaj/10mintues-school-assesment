@@ -49,7 +49,3 @@ Optimistic update means the UI changes before the API call finishes. There are a
 - **Rollback if it fails:** I update the state again and set only the changed notices back to unread. I don't restore a full copy of the old list, because the user may read other notices while the call is running, and a full copy would undo those too.
 - **Show a kind message:** the controller returns the `Failure`, and the screen shows a snackbar with Retry. No raw error is shown.
 - **Safety check:** after the API call, I check `ref.mounted` before changing the state, in case the controller was closed while waiting.
-
-## Debug switches stay on (For better User experience)
-
-The brief describes a switch that makes the next load or save fail once. I made the switches stay on until they are turned off, with a badge on the bug icon while one is on. This makes it easy to repeat the error state and the rollback while testing or recording, and it works in release builds too. To recover, turn the switch off and tap Retry.

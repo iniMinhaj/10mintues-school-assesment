@@ -23,7 +23,8 @@ class NoticesMockInterceptor extends Interceptor {
     if (isFirstLoad) _firstLoadDone = true;
 
     if (options.method == 'GET' && options.path == ApiEndpoints.notices) {
-      if (DebugSwitches.instance.failNextLoad) {
+      if (DebugSwitches.failNextLoad.value) {
+        DebugSwitches.failNextLoad.value = false;
         return handler.reject(_serverError(options));
       }
 
@@ -44,7 +45,8 @@ class NoticesMockInterceptor extends Interceptor {
     }
 
     if (options.method == 'POST') {
-      if (DebugSwitches.instance.failNextSave) {
+      if (DebugSwitches.failNextSave.value) {
+        DebugSwitches.failNextSave.value = false;
         return handler.reject(_serverError(options));
       }
 

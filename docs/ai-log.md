@@ -33,8 +33,6 @@ Decisions I made: Hive for read IDs, `connectivity_plus` kept, fpdart added for 
 
 **Result:** `assets/notices.json` — 12 notices, 6 unread, 4 per category, `link` on n_006 and n_007.
 
-**Checked:** _(fill in: Bangla text of n_001–n_005 against the brief PDF)_
-
 ---
 
 ## 02 — App shell (theme, Hive, l10n, router)
@@ -56,9 +54,7 @@ Decisions I made: Hive for read IDs, `connectivity_plus` kept, fpdart added for 
 >
 > don't add any other packages without asking.
 
-
 **Result:** `main.dart`, `app.dart`, `core/theme/{app_colors,app_spacing,app_theme}.dart`, `core/router/app_router.dart`, `core/storage/hive_boxes.dart`, placeholder `NoticesScreen`, `en.json` / `bn.json`.
-
 
 ---
 
@@ -156,7 +152,6 @@ I designed the core concept of the interceptor, and used AI to write the code ba
 **Result:** `dioProvider` and `apiClientProvider` in core, `noticeRemoteDataSourceProvider`, `noticeLocalDataSourceProvider` and `noticeRepositoryProvider` (typed as the domain contract) in the data layer, use case providers in `presentation/providers/` (domain stays free of Riverpod). `main.dart` no longer builds the repository or overrides anything.
 
 ---
-
 
 ## 11 — Finish the app: filter, skeleton, file layout, delays
 

@@ -86,9 +86,8 @@ I used AI as a pair programmer. Every prompt is listed one by one in [`docs/ai-l
 
 ## Screenshots
 
-| Notices | Opened | Save failed |
-|---|---|---|
-| ![](docs/screenshots/shimmer.png) | ![](docs/screenshots/notices.png) | ![](docs/screenshots/failed-load.png) | (docs/screenshots/debuger-swtich.png)
-
+| Loading | Notices | Error | Debug menu |
+|---|---|---|---|
+| ![](docs/screenshots/shimmer.png) | ![](docs/screenshots/notices.png) | ![](docs/screenshots/failed-load.png) | ![](docs/screenshots/debug-menu.png) |
 
 Screen recording: [`docs/screen_recording.mp4`](docs/screen_recording.mp4)

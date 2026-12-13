@@ -61,13 +61,10 @@
   "debug": {
     "menu": "Debug options",
     "title": "Debug tools",
-    "subtitle": "Simulate mock API failures to test error handling.",
+    "subtitle": "Simulate one mock API failure",
     "failNextLoad": "Fail next load",
-    "failNextLoadHint": "Every notices fetch (open, refresh or retry) returns a server error while this is on.",
+    "failNextLoadHint": "The next notices fetch returns a server error",
     "failNextSave": "Fail next save",
-    "failNextSaveHint": "Every mark-as-read call fails while this is on, so the change is rolled back.",
-    "oneShotHint": "Switches stay on until you turn them off.",
-    "armed": "ARMED",
-    "reset": "Turn all off"
+    "failNextSaveHint": "The next mark-as-read fails and is rolled back"
   }
 }

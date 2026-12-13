@@ -1,38 +1,17 @@
 import 'package:flutter/foundation.dart';
 
-/// Failure switches for the mock API.
-///
-/// A switch stays on, failing every matching request, until the user turns
-/// it off (or taps reset). Listeners are notified on every change, so the
-/// debug panel and app bar indicator stay in sync.
-class DebugSwitches extends ChangeNotifier {
-  DebugSwitches._();
+/// One-shot failure switches for the mock API. The interceptor turns a switch
+/// off again after it has failed one request. They are notifiers so the app
+/// bar can show when a failure is queued.
+abstract final class DebugSwitches {
+  static final ValueNotifier<bool> failNextLoad = ValueNotifier(false);
+  static final ValueNotifier<bool> failNextSave = ValueNotifier(false);
 
-  static final DebugSwitches instance = DebugSwitches._();
+  static final Listenable changes = Listenable.merge([
+    failNextLoad,
+    failNextSave,
+  ]);
 
-  bool _failNextLoad = false;
-  bool _failNextSave = false;
-
-  bool get failNextLoad => _failNextLoad;
-  set failNextLoad(bool value) {
-    if (_failNextLoad == value) return;
-    _failNextLoad = value;
-    notifyListeners();
-  }
-
-  bool get failNextSave => _failNextSave;
-  set failNextSave(bool value) {
-    if (_failNextSave == value) return;
-    _failNextSave = value;
-    notifyListeners();
-  }
-
-  int get armedCount => (_failNextLoad ? 1 : 0) + (_failNextSave ? 1 : 0);
-
-  void reset() {
-    if (armedCount == 0) return;
-    _failNextLoad = false;
-    _failNextSave = false;
-    notifyListeners();
-  }
+  static int get armedCount =>
+      (failNextLoad.value ? 1 : 0) + (failNextSave.value ? 1 : 0);
 }

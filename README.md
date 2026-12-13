@@ -91,3 +91,4 @@ I used AI as a pair programmer. Every prompt is listed one by one in [`docs/ai-l
 | ![](docs/screenshots/shimmer.png) | ![](docs/screenshots/notices.png) | ![](docs/screenshots/failed-load.png) | ![](docs/screenshots/debug-menu.png) |
 
 Screen recording: [`docs/screen_recording.mp4`](docs/screen_recording.mp4)
+(The recording shows an earlier design of the debug menu; the behaviour is the same.)

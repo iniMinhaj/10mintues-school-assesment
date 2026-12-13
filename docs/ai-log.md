@@ -137,7 +137,7 @@ I designed the core concept of the interceptor, and used AI to write the code ba
 > * use listview.builder
 > * use expansionTile for notice card OR You can make it custom or can suggest me better design approach.
 > * Make the ui smoother without any frame drop.
-> * use paintBoundary on Listview.builder if it requres
+> * use RepaintBoundary on Listview.builder if it requres
 
 **My answers to AI's questions before it started:** UI widgets only (I will write the controller myself), custom card with AnimatedSize instead of ExpansionTile, debug flags in core with a debug menu in the AppBar, EN / বাং button in the AppBar.
 
@@ -145,24 +145,56 @@ I designed the core concept of the interceptor, and used AI to write the code ba
 
 ---
 
-## 10 — Presentation: show the notices list (step 1)
+## 10 — Refactor: providers next to their classes
 
 **Prompt**
 
-> okay ekhon jodi ami noties gula dekhate chai tahole amak domain/theke getNoticeUsecase ta call korte hobe riverpod er vetore?
->
-> so eto tuku age koro, same kaj ta bloc , getx o kmne kortam ektu mapping kore dio taile amr revise dite ar concept gulo recall korte subidha hobe
-
-**Result:** `noticeRepositoryProvider` (overridden in `main.dart` with the real repository) and `getNoticesUseCaseProvider` in `presentation/providers/`, `NoticesController.build()` calling the use case, and `NoticesScreen` watching the controller. Pull to refresh and Retry reload the list. Filter, expand and mark as read are the next steps.
-
----
-
-## 11 — Refactor: providers next to their classes
-
-**Prompt**
-
-> okay dependency gula refactor koro, sob gula jar jar layer a, breif er niyom mene only data layer ta amra override diye main niye asbo. [ r brief kintu screens er kotha specifically bolechilo, presentation layer er kotha na ] ektu reconsider kore dekhbe amra ekhane overthink korte feltesi ki na
+> okay dependency gula refactor koro, sob gula jar jar layer a, breif er niyom mene. Domain layer ta independent thakbe. Domain layer usecases gula Presentation a niye asbe. r prottekta provider tar class er sathei thakbe.
 
 **My decision after AI reviewed it:** The brief says *screens* never import the data layer, so no override is needed. Use the common Riverpod / clean architecture style.
 
 **Result:** `dioProvider` and `apiClientProvider` in core, `noticeRemoteDataSourceProvider`, `noticeLocalDataSourceProvider` and `noticeRepositoryProvider` (typed as the domain contract) in the data layer, use case providers in `presentation/providers/` (domain stays free of Riverpod). `main.dart` no longer builds the repository or overrides anything.
+
+---
+
+
+## 11 — Finish the app: filter, skeleton, file layout, delays
+
+**Prompt**
+
+> sob complete koro, amader skeleton desing ta aro sundor hobe, refresh a beshi somoy lagtsase( breif a) dekhba eta niye kichu bolchi ki na.
+>
+> age project sesh kro tarpor amra module by module review kore kore amade AI log + decision doc sjodi dorkar hoy update korbo.
+>
+> UI section clean and readable rakhba, kuno over eingieering, separation of concenc folllow korba. ekta single file a jaate onk code na thake. ui te use howa section ba wdiget gulo k same file na rkehe sundor kore alada alada file rakhba jaate pura code clean and concise lage.
+>
+> naming convension and coding structure sob sohoz easy approach and readalbe hobe
+
+**Result:**
+- `NoticeFilterController` (All / Unread / category chips). The open card stays visible under "Unread" after it is read.
+- Skeleton cards shaped like real cards with a shimmer (`Shimmer`, no package), still when reduced motion is on.
+- UI split into small files: `widgets/app_bar/`, `widgets/card/`, `widgets/list/`, `widgets/states/`, `notices_body.dart`; the screen only connects controllers to widgets.
+- Mock delays: the brief says both "5 seconds" (loading state) and "about half a second" (mock API). First load is 5s, refresh / retry / saves are 500 ms.
+- Empty-state line restored in the interceptor; pubspec description updated.
+
+---
+
+## 12 — Remove extra comments
+
+**Prompt**
+
+> project joto extra comment ache eigula clean koro
+
+**Result:** Removed all hand-written comments in `lib/` (generated files untouched). Kept only the commented-out empty-state line in the mock interceptor, because the brief asks to comment out the mock response to show the empty state. The reasons behind the code now live in `docs/decisions.md` and the README.
+
+---
+
+## 13 — Fix language switch not updating some text
+
+**Prompt**
+
+> amar language switching a ekhono kichu somossa che, notice tile and mark all read ei duita jinish language switch a always change hoy na, please check and fix
+
+**Cause:** `'key'.tr()` reads translations without the widget subscribing to them. After a language switch the new translations load a moment later, so a widget that rebuilt before that kept the old language.
+
+**Fix:** use `context.tr('key')` in every widget (it subscribes the widget to the current localization), and pass `context` to `formatNoticeTime` so the card's time text updates too.

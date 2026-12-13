@@ -26,3 +26,30 @@ The brief allows either a Dio mock adapter or a plain fake class. I first tried 
 So I call my fake endpoints through Dio, like a real server. `NoticesMockInterceptor` checks the request path and method (from `RequestOptions`) and sends back its own response with `handler.resolve()`, or an error with `handler.reject()` when the debug switch is on. No real server is needed, but the app gets server-like responses.
 
 `MockNoticeDb` loads `notices.json` from assets only once at app start and keeps the notice list in memory. Every operation changes that in-memory list, so after pull to refresh the next GET returns the updated data and nothing resets. The data source only knows `ApiClient`; to use a real server later I just remove the interceptor and set the real base URL.
+
+## Preventing duplicate API calls
+
+There are a few ways to stop the same API call from running twice: a boolean flag, debounce, throttle, or saving IDs in a set. The right one depends on the case.
+
+- **Debounce** waits until the user stops for a short time, then sends only the last call. It is good for search and filters, not for taps.
+- **Throttle** allows only one call in a fixed time. I could use it here, but it works on time, not on the request. If the request is slow, a second tap can still get through. If it is fast, a normal tap can be blocked for no reason.
+- **Boolean flag** does not fit mark as read, because the call is per notice. One flag would block all other notices while one is saving.
+
+**What I chose for mark as read:** a `Set` of IDs (`_savingIds`).
+When the method is called, I first check if the notice is already read or its ID is already in the set. If yes, I skip the call. If not, I add the ID to the set, call the API, and remove the ID when the call ends (success or fail). So the guard lasts exactly as long as the request.
+
+**For mark all read:** it is one action with no ID, so a simple boolean flag (`_isMarkingAll`) is enough.
+
+## Optimistic update and rollback
+
+Optimistic update means the UI changes before the API call finishes. There are a few ways to roll back, like saving a copy of the old state and restoring it. I kept it simple and direct.
+
+- **Update first:** when the user taps a notice, I update the notices state right away (`isRead = true`). Riverpod updates the UI. The unread badge is counted from the list, so it goes down at the same time.
+- **Then call the API:** if it succeeds, nothing else changes, because the state is already correct. I save the read ID to Hive only after success, so a failed save never shows as read after a restart.
+- **Rollback if it fails:** I update the state again and set only the changed notices back to unread. I don't restore a full copy of the old list, because the user may read other notices while the call is running, and a full copy would undo those too.
+- **Show a kind message:** the controller returns the `Failure`, and the screen shows a snackbar with Retry. No raw error is shown.
+- **Safety check:** after the API call, I check `ref.mounted` before changing the state, in case the controller was closed while waiting.
+
+## Debug switches stay on (For better User experience)
+
+The brief describes a switch that makes the next load or save fail once. I made the switches stay on until they are turned off, with a badge on the bug icon while one is on. This makes it easy to repeat the error state and the rollback while testing or recording, and it works in release builds too. To recover, turn the switch off and tap Retry.

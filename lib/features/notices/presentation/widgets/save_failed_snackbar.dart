@@ -1,8 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-/// Shows the kind rollback message with a Retry action.
-/// [messageKey] is 'notices.saveFailed' or 'notices.markAllFailed'.
 void showSaveFailedSnackBar(
   BuildContext context, {
   required String messageKey,
@@ -12,9 +10,12 @@ void showSaveFailedSnackBar(
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
-        content: Text(messageKey.tr()),
+        content: Text(context.tr(messageKey)),
         behavior: SnackBarBehavior.floating,
-        action: SnackBarAction(label: 'common.retry'.tr(), onPressed: onRetry),
+        action: SnackBarAction(
+          label: context.tr('common.retry'),
+          onPressed: onRetry,
+        ),
       ),
     );
 }

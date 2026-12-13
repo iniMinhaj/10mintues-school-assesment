@@ -1,16 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:notice_board/core/theme/app_spacing.dart';
+import 'package:notice_board/features/notices/domain/entity/notice_entity.dart';
+import 'package:notice_board/features/notices/presentation/utils/notice_category_ui.dart';
+import 'package:notice_board/features/notices/presentation/utils/notice_formatters.dart';
 
-import '../../../../core/theme/app_spacing.dart';
-import '../../domain/entity/notice_entity.dart';
-import '../models/notice_category_ui.dart';
-import '../utils/notice_formatters.dart';
+import 'notice_category_icon.dart';
+import 'notice_expanded_body.dart';
 
-/// One notice. Tapping it expands the full text in place.
-///
-/// Unread is shown with more than colour: bold title, a "New" label,
-/// a tinted border and a screen-reader label. Read notices fade back
-/// through softer colours (cheaper than an Opacity widget).
 class NoticeCard extends StatelessWidget {
   const NoticeCard({
     super.key,
@@ -22,8 +19,6 @@ class NoticeCard extends StatelessWidget {
   final NoticeEntity notice;
   final bool isExpanded;
   final VoidCallback onTap;
-
-  static const _radius = 12.0;
 
   @override
   Widget build(BuildContext context) {
@@ -37,27 +32,20 @@ class NoticeCard extends StatelessWidget {
     final title = isBangla ? notice.titleBn : notice.titleEn;
     final body = isBangla ? notice.bodyBn : notice.bodyEn;
     final meta =
-        '${formatNoticeTime(notice.publishedAt, languageCode: languageCode)}'
-        ' · ${notice.category.labelKey.tr()}';
-
-    final titleColor = isUnread
-        ? scheme.onSurface
-        : scheme.onSurface.withValues(alpha: 0.55);
-    final metaColor = isUnread
-        ? scheme.onSurfaceVariant
-        : scheme.onSurfaceVariant.withValues(alpha: 0.7);
+        '${formatNoticeTime(context, notice.publishedAt)}'
+        ' · ${context.tr(notice.category.labelKey)}';
 
     return Semantics(
       button: true,
       expanded: isExpanded,
-      label: isUnread ? 'notices.unreadLabel'.tr() : null,
+      label: isUnread ? context.tr('notices.unreadLabel') : null,
       child: Card(
         margin: EdgeInsets.zero,
         elevation: 0,
         color: isUnread ? scheme.surfaceContainerLow : scheme.surface,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(_radius),
+          borderRadius: BorderRadius.circular(12),
           side: BorderSide(
             color: isUnread
                 ? scheme.primary.withValues(alpha: 0.4)
@@ -74,7 +62,10 @@ class NoticeCard extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _CategoryIcon(category: notice.category, faded: !isUnread),
+                    NoticeCategoryIcon(
+                      category: notice.category,
+                      faded: !isUnread,
+                    ),
                     SizedBox(width: spacing.md),
                     Expanded(
                       child: Column(
@@ -86,14 +77,20 @@ class NoticeCard extends StatelessWidget {
                               fontWeight: isUnread
                                   ? FontWeight.w700
                                   : FontWeight.w500,
-                              color: titleColor,
+                              color: isUnread
+                                  ? scheme.onSurface
+                                  : scheme.onSurface.withValues(alpha: 0.55),
                             ),
                           ),
                           SizedBox(height: spacing.xs),
                           Text(
                             meta,
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: metaColor,
+                              color: isUnread
+                                  ? scheme.onSurfaceVariant
+                                  : scheme.onSurfaceVariant.withValues(
+                                      alpha: 0.7,
+                                    ),
                             ),
                           ),
                         ],
@@ -102,7 +99,7 @@ class NoticeCard extends StatelessWidget {
                     if (isUnread) ...[
                       SizedBox(width: spacing.sm),
                       Text(
-                        'notices.new'.tr(),
+                        context.tr('notices.new'),
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: scheme.primary,
                           fontWeight: FontWeight.w700,
@@ -111,91 +108,17 @@ class NoticeCard extends StatelessWidget {
                     ],
                   ],
                 ),
-                // Animates only this card's height, so the list stays smooth.
                 AnimatedSize(
                   duration: const Duration(milliseconds: 220),
                   curve: Curves.easeOutCubic,
                   alignment: Alignment.topCenter,
                   child: isExpanded
-                      ? _ExpandedBody(body: body, link: notice.link)
+                      ? NoticeExpandedBody(body: body, link: notice.link)
                       : const SizedBox(width: double.infinity),
                 ),
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CategoryIcon extends StatelessWidget {
-  const _CategoryIcon({required this.category, required this.faded});
-
-  final NoticeCategory category;
-  final bool faded;
-
-  static const size = 40.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final alpha = faded ? 0.5 : 1.0;
-
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: scheme.primaryContainer.withValues(alpha: alpha),
-        borderRadius: BorderRadius.circular(context.spacing.sm),
-      ),
-      child: Icon(
-        category.icon,
-        size: 22,
-        color: scheme.primary.withValues(alpha: alpha),
-      ),
-    );
-  }
-}
-
-class _ExpandedBody extends StatelessWidget {
-  const _ExpandedBody({required this.body, required this.link});
-
-  final String body;
-  final String? link;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final spacing = context.spacing;
-
-    return SizedBox(
-      width: double.infinity,
-      child: Padding(
-        // Lines the body up under the title, not under the icon.
-        padding: EdgeInsets.only(
-          top: spacing.md,
-          left: _CategoryIcon.size + spacing.md,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              body,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurface,
-                height: 1.4,
-              ),
-            ),
-            if (link != null) ...[
-              SizedBox(height: spacing.sm),
-              Chip(
-                avatar: const Icon(Icons.attach_file, size: 18),
-                label: Text('notices.attachment'.tr()),
-                visualDensity: VisualDensity.compact,
-              ),
-            ],
-          ],
         ),
       ),
     );

@@ -8,16 +8,12 @@ part of 'dio_client.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The single Dio instance for the whole app.
 
 @ProviderFor(dio)
 final dioProvider = DioProvider._();
 
-/// The single Dio instance for the whole app.
-
 final class DioProvider extends $FunctionalProvider<Dio, Dio, Dio>
     with $Provider<Dio> {
-  /// The single Dio instance for the whole app.
   DioProvider._()
     : super(
         from: null,

@@ -8,14 +8,9 @@ part of 'notice_repo_impl.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Typed as the domain contract, so users only see NoticeRepository.
-/// keepAlive: the repository remembers the last loaded ids.
 
 @ProviderFor(noticeRepository)
 final noticeRepositoryProvider = NoticeRepositoryProvider._();
-
-/// Typed as the domain contract, so users only see NoticeRepository.
-/// keepAlive: the repository remembers the last loaded ids.
 
 final class NoticeRepositoryProvider
     extends
@@ -25,8 +20,6 @@ final class NoticeRepositoryProvider
           NoticeRepository
         >
     with $Provider<NoticeRepository> {
-  /// Typed as the domain contract, so users only see NoticeRepository.
-  /// keepAlive: the repository remembers the last loaded ids.
   NoticeRepositoryProvider._()
     : super(
         from: null,

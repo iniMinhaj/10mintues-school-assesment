@@ -1,9 +1,38 @@
-/// Debug-only switches used to show the error state and the rollback.
+import 'package:flutter/foundation.dart';
+
+/// Failure switches for the mock API.
 ///
-/// The mock API reads them and turns each one off after one failure.
-/// They live in core so both the data layer (mock API) and the UI
-/// (debug menu) can use them without the UI importing the data layer.
-abstract final class DebugSwitches {
-  static bool failNextLoad = false;
-  static bool failNextSave = false;
+/// A switch stays on, failing every matching request, until the user turns
+/// it off (or taps reset). Listeners are notified on every change, so the
+/// debug panel and app bar indicator stay in sync.
+class DebugSwitches extends ChangeNotifier {
+  DebugSwitches._();
+
+  static final DebugSwitches instance = DebugSwitches._();
+
+  bool _failNextLoad = false;
+  bool _failNextSave = false;
+
+  bool get failNextLoad => _failNextLoad;
+  set failNextLoad(bool value) {
+    if (_failNextLoad == value) return;
+    _failNextLoad = value;
+    notifyListeners();
+  }
+
+  bool get failNextSave => _failNextSave;
+  set failNextSave(bool value) {
+    if (_failNextSave == value) return;
+    _failNextSave = value;
+    notifyListeners();
+  }
+
+  int get armedCount => (_failNextLoad ? 1 : 0) + (_failNextSave ? 1 : 0);
+
+  void reset() {
+    if (armedCount == 0) return;
+    _failNextLoad = false;
+    _failNextSave = false;
+    notifyListeners();
+  }
 }

@@ -6,7 +6,6 @@ class MockNoticeDb {
   List<Map<String, dynamic>> notices = [];
   final String _assetPath = "assets/notices.json";
 
-
   Future<void> loadNotices() async {
     final rawJson = await rootBundle.loadString(_assetPath);
     final json = jsonDecode(rawJson);

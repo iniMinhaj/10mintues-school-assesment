@@ -2,8 +2,6 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 
-/// Spacing scale (padding, margin, gaps), read from the theme so widgets
-/// never hard-code numbers.
 @immutable
 class AppSpacing extends ThemeExtension<AppSpacing> {
   const AppSpacing({this.xs = 4, this.sm = 8, this.md = 16, this.lg = 24});

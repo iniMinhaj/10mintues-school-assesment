@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_spacing.dart';
+import 'package:notice_board/core/theme/app_spacing.dart';
 
-/// Shared layout for the empty, caught-up and error states.
 class NoticeStateView extends StatelessWidget {
   const NoticeStateView({
     super.key,

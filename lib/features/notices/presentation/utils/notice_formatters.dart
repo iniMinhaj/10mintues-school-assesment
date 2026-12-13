@@ -1,19 +1,20 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/widgets.dart';
 
-/// Short, localized time for a notice: "Just now", "5 min ago", "2 h ago",
-/// "Yesterday", a weekday ("Mon"), or a date ("Dec 8").
 String formatNoticeTime(
+  BuildContext context,
   DateTime publishedAt, {
-  required String languageCode,
   DateTime? now,
 }) {
+  final languageCode = context.locale.languageCode;
   final current = now ?? DateTime.now();
   final time = publishedAt.toLocal();
   final diff = current.difference(time);
 
-  if (diff.inMinutes < 1) return 'time.justNow'.tr();
+  if (diff.inMinutes < 1) return context.tr('time.justNow');
   if (diff.inHours < 1) {
-    return 'time.minutesAgo'.tr(
+    return context.tr(
+      'time.minutesAgo',
       args: [formatCount(diff.inMinutes, languageCode)],
     );
   }
@@ -23,14 +24,16 @@ String formatNoticeTime(
   final daysAgo = today.difference(day).inDays;
 
   if (daysAgo == 0) {
-    return 'time.hoursAgo'.tr(args: [formatCount(diff.inHours, languageCode)]);
+    return context.tr(
+      'time.hoursAgo',
+      args: [formatCount(diff.inHours, languageCode)],
+    );
   }
-  if (daysAgo == 1) return 'time.yesterday'.tr();
+  if (daysAgo == 1) return context.tr('time.yesterday');
   if (daysAgo < 7) return DateFormat.E(languageCode).format(time);
   return DateFormat.MMMd(languageCode).format(time);
 }
 
-/// Number in the current language's digits (e.g. 3 → ৩ in Bangla).
 String formatCount(int value, String languageCode) {
   return NumberFormat.decimalPattern(languageCode).format(value);
 }

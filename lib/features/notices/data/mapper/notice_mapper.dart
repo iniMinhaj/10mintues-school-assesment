@@ -19,6 +19,5 @@ extension NoticeModelListMapper on List<NoticeModel> {
   List<NoticeEntity> toEntities() => map((m) => m.toEntity()).toList();
 }
 
-/// Unknown categories fall back to `general` instead of crashing the list.
 NoticeCategory _categoryFrom(String value) =>
     NoticeCategory.values.asNameMap()[value] ?? NoticeCategory.general;

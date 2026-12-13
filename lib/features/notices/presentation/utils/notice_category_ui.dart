@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-
-import '../../domain/entity/notice_entity.dart';
+import 'package:notice_board/features/notices/domain/entity/notice_entity.dart';
 
 extension NoticeCategoryUi on NoticeCategory {
   IconData get icon => switch (this) {

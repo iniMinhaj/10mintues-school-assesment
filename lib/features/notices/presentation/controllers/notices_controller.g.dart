@@ -8,18 +8,12 @@ part of 'notices_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Holds the notices list. Its state is an AsyncValue:
-/// loading → skeleton, error (a Failure) → error view, data → list.
 
 @ProviderFor(NoticesController)
 final noticesControllerProvider = NoticesControllerProvider._();
 
-/// Holds the notices list. Its state is an AsyncValue:
-/// loading → skeleton, error (a Failure) → error view, data → list.
 final class NoticesControllerProvider
     extends $AsyncNotifierProvider<NoticesController, List<NoticeEntity>> {
-  /// Holds the notices list. Its state is an AsyncValue:
-  /// loading → skeleton, error (a Failure) → error view, data → list.
   NoticesControllerProvider._()
     : super(
         from: null,
@@ -39,10 +33,7 @@ final class NoticesControllerProvider
   NoticesController create() => NoticesController();
 }
 
-String _$noticesControllerHash() => r'1d08bde3827695feb77525eb5378d1ce62591088';
-
-/// Holds the notices list. Its state is an AsyncValue:
-/// loading → skeleton, error (a Failure) → error view, data → list.
+String _$noticesControllerHash() => r'2ccd27b7dc306ced2dcd4c41c1569f1c07135f69';
 
 abstract class _$NoticesController extends $AsyncNotifier<List<NoticeEntity>> {
   FutureOr<List<NoticeEntity>> build();

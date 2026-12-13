@@ -67,8 +67,6 @@ class NoticeRepositoryImpl implements NoticeRepository {
   }
 }
 
-/// Typed as the domain contract, so users only see NoticeRepository.
-/// keepAlive: the repository remembers the last loaded ids.
 @Riverpod(keepAlive: true)
 NoticeRepository noticeRepository(Ref ref) => NoticeRepositoryImpl(
   ref.watch(noticeRemoteDataSourceProvider),

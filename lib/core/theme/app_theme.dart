@@ -16,8 +16,6 @@ abstract final class AppTheme {
     ),
   );
 
-  // Dark keeps the seed-derived (lighter) primary so text in primary
-  // stays readable on the dark surface.
   static ThemeData get dark => _build(
     ColorScheme.fromSeed(
       seedColor: AppColors.primary,

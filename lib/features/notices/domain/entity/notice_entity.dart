@@ -16,7 +16,6 @@ abstract class NoticeEntity with _$NoticeEntity {
     required DateTime publishedAt,
     required bool isRead,
 
-    /// Optional attachment link (bonus: attachment chip).
     String? link,
   }) = _NoticeEntity;
 }

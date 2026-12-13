@@ -1,7 +1,6 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 
-/// Rejects a request with a connection error when the device is offline.
 class ConnectivityInterceptor extends Interceptor {
   ConnectivityInterceptor({Connectivity? connectivity})
     : _connectivity = connectivity ?? Connectivity();

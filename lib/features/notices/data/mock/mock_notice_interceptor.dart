@@ -9,16 +9,21 @@ class NoticesMockInterceptor extends Interceptor {
 
   final MockNoticeDb db;
 
+  static const _firstLoadDelay = Duration(seconds: 5);
+  static const _delay = Duration(milliseconds: 500);
+  bool _firstLoadDone = false;
+
   @override
   Future<void> onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    await Future.delayed(const Duration(seconds: 5));
+    final isFirstLoad = options.method == 'GET' && !_firstLoadDone;
+    await Future.delayed(isFirstLoad ? _firstLoadDelay : _delay);
+    if (isFirstLoad) _firstLoadDone = true;
 
     if (options.method == 'GET' && options.path == ApiEndpoints.notices) {
-      if (DebugSwitches.failNextLoad) {
-        DebugSwitches.failNextLoad = false;
+      if (DebugSwitches.instance.failNextLoad) {
         return handler.reject(_serverError(options));
       }
 
@@ -31,14 +36,15 @@ class NoticesMockInterceptor extends Interceptor {
           data: {
             'server_time': DateTime.now().toIso8601String(),
             'notices': db.getNotices(unreadOnly: unreadOnly),
+            // Empty state: comment out the line above and use this one.
+            // 'notices': <Map<String, dynamic>>[],
           },
         ),
       );
     }
 
     if (options.method == 'POST') {
-      if (DebugSwitches.failNextSave) {
-        DebugSwitches.failNextSave = false;
+      if (DebugSwitches.instance.failNextSave) {
         return handler.reject(_serverError(options));
       }
 

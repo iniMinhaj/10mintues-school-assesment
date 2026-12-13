@@ -10,8 +10,6 @@ class ApiClient {
 
   ApiClient({Dio? dio}) : _dio = dio ?? DioClient.instance;
 
-  // ── GET ──────────────────────────────────────────────────────
-
   Future<Response> get(
     String endpoint, {
     Map<String, dynamic>? queryParams,
@@ -19,8 +17,6 @@ class ApiClient {
   }) {
     return _dio.get(endpoint, queryParameters: queryParams, options: options);
   }
-
-  // ── POST ─────────────────────────────────────────────────────
 
   Future<Response> post(
     String endpoint, {

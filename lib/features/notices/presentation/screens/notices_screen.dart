@@ -1,219 +1,97 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:notice_board/features/notices/domain/entity/notice_entity.dart';
+import 'package:notice_board/features/notices/presentation/controllers/expanded_notice_controller.dart';
+import 'package:notice_board/features/notices/presentation/controllers/notice_filter_controller.dart';
+import 'package:notice_board/features/notices/presentation/controllers/notices_controller.dart';
+import 'package:notice_board/features/notices/presentation/widgets/app_bar/notices_app_bar.dart';
+import 'package:notice_board/features/notices/presentation/widgets/notices_body.dart';
+import 'package:notice_board/features/notices/presentation/widgets/save_failed_snackbar.dart';
 
-import '../../../../core/theme/app_spacing.dart';
-import '../../domain/entity/notice_entity.dart';
-import '../controllers/notices_controller.dart';
-import '../models/notice_filter.dart';
-import '../utils/failure_message.dart';
-import '../utils/notice_formatters.dart';
-import '../widgets/debug_menu_button.dart';
-import '../widgets/language_toggle_button.dart';
-import '../widgets/notice_filter_bar.dart';
-import '../widgets/notice_list.dart';
-import '../widgets/notice_skeleton_list.dart';
-import '../widgets/notice_state_view.dart';
-
-/// Route entry for the notices screen. Connects the controllers to the view.
-///
-/// Step 1: the list, pull to refresh and retry are connected. Filter, card
-/// expand, mark as read and mark all read come in the next steps.
 class NoticesScreen extends ConsumerWidget {
   const NoticesScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notices = ref.watch(noticesControllerProvider);
-
-    return NoticesView(
-      notices: notices,
-      filter: NoticeFilter.all,
-      expandedId: null,
-      onRefresh: () async {
-        // A failed refresh is already in the state (error view), so the
-        // spinner just needs to stop here.
-        try {
-          await ref.refresh(noticesControllerProvider.future);
-        } catch (_) {}
-      },
-      onRetry: () => ref.invalidate(noticesControllerProvider),
-      onFilterChanged: (_) {},
-      onNoticeTap: (_) {},
-      onMarkAllRead: () {},
-    );
-  }
-}
-
-/// The whole notices UI. It only draws what it is given and reports taps;
-/// all state lives in the controller.
-class NoticesView extends StatelessWidget {
-  const NoticesView({
-    super.key,
-    required this.notices,
-    required this.filter,
-    required this.expandedId,
-    required this.onRefresh,
-    required this.onRetry,
-    required this.onFilterChanged,
-    required this.onNoticeTap,
-    required this.onMarkAllRead,
-  });
-
-  /// All notices (unfiltered). The view applies [filter] itself.
-  final AsyncValue<List<NoticeEntity>> notices;
-  final NoticeFilter filter;
-  final String? expandedId;
-  final Future<void> Function() onRefresh;
-  final VoidCallback onRetry;
-  final ValueChanged<NoticeFilter> onFilterChanged;
-  final ValueChanged<NoticeEntity> onNoticeTap;
-  final VoidCallback onMarkAllRead;
-
-  @override
-  Widget build(BuildContext context) {
-    final all = notices.value ?? const <NoticeEntity>[];
-    // Counted from the list, so it drops as soon as a notice is marked read.
-    final unreadCount = all.where((notice) => !notice.isRead).length;
+    final filter = ref.watch(noticeFilterControllerProvider);
+    final expandedId = ref.watch(expandedNoticeProvider);
+    final unreadCount =
+        notices.value?.where((notice) => !notice.isRead).length ?? 0;
 
     return Scaffold(
-      appBar: AppBar(
-        title: _TitleWithBadge(unreadCount: unreadCount),
-        actions: [
-          TextButton(
-            onPressed: unreadCount > 0 ? onMarkAllRead : null,
-            child: Text('notices.markAllRead'.tr()),
-          ),
-          const LanguageToggleButton(),
-          const DebugMenuButton(),
-        ],
+      appBar: NoticesAppBar(
+        unreadCount: unreadCount,
+        onMarkAllRead: () => _markAllAsRead(context, ref),
       ),
-      body: Column(
-        children: [
-          if (notices.hasValue)
-            NoticeFilterBar(
-              selected: filter,
-              unreadCount: unreadCount,
-              onSelected: onFilterChanged,
-            ),
-          Expanded(child: _buildBody(all)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBody(List<NoticeEntity> all) {
-    if (!notices.hasValue) {
-      if (notices.hasError) {
-        return _RefreshableCenter(
-          onRefresh: onRefresh,
-          child: NoticeStateView(
-            icon: Icons.warning_amber_rounded,
-            isError: true,
-            title: 'notices.error.title'.tr(),
-            message: failureMessageKey(notices.error).tr(),
-            actionLabel: 'common.retry'.tr(),
-            onAction: onRetry,
-          ),
-        );
-      }
-      return const NoticeSkeletonList();
-    }
-
-    final visible = all.where(filter.matches).toList();
-
-    if (visible.isEmpty) {
-      return _RefreshableCenter(onRefresh: onRefresh, child: _emptyView(all));
-    }
-
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: NoticeList(
-        notices: visible,
+      body: NoticesBody(
+        notices: notices,
+        filter: filter,
         expandedId: expandedId,
-        onNoticeTap: onNoticeTap,
+        onRefresh: () => _refresh(context, ref),
+        onRetry: () => _reload(context, ref),
+        onFilterChanged: ref
+            .read(noticeFilterControllerProvider.notifier)
+            .select,
+        onNoticeTap: (notice) => _openNotice(context, ref, notice),
       ),
     );
   }
 
-  Widget _emptyView(List<NoticeEntity> all) {
-    if (all.isEmpty) {
-      return NoticeStateView(
-        icon: Icons.campaign_outlined,
-        title: 'notices.empty.title'.tr(),
-        message: 'notices.empty.subtitle'.tr(),
-      );
-    }
-    if (filter == NoticeFilter.unread) {
-      return NoticeStateView(
-        icon: Icons.done_all_rounded,
-        title: 'notices.caughtUp.title'.tr(),
-        message: 'notices.caughtUp.subtitle'.tr(),
-      );
-    }
-    return NoticeStateView(
-      icon: Icons.inbox_outlined,
-      title: 'notices.emptyCategory.title'.tr(),
-      message: 'notices.emptyCategory.subtitle'.tr(),
+  /// Refetches from the server and drops local UI state (the expanded card
+  /// and any save-failed snackbar), so the screen reflects the server's view
+  /// and an old snackbar's Retry can't act on the list being replaced.
+  void _reload(BuildContext context, WidgetRef ref) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ref.invalidate(expandedNoticeProvider);
+    ref.invalidate(noticesControllerProvider);
+  }
+
+  Future<void> _refresh(BuildContext context, WidgetRef ref) async {
+    try {
+      _reload(context, ref);
+      await ref.read(noticesControllerProvider.future);
+    } catch (_) {}
+  }
+
+  void _openNotice(BuildContext context, WidgetRef ref, NoticeEntity notice) {
+    ref.read(expandedNoticeProvider.notifier).toggle(notice.id);
+    if (!notice.isRead) _markAsRead(context, ref, notice.id);
+  }
+
+  Future<void> _markAsRead(
+    BuildContext context,
+    WidgetRef ref,
+    String id,
+  ) async {
+    final failure = await ref
+        .read(noticesControllerProvider.notifier)
+        .markAsRead(id);
+    if (failure == null || !context.mounted) return;
+
+    // Roll back the optimistic open together with the read state.
+    ref.read(expandedNoticeProvider.notifier).collapse(id);
+    showSaveFailedSnackBar(
+      context,
+      messageKey: 'notices.saveFailed',
+      // Redo the whole tap: reopen the card and save again.
+      onRetry: () {
+        ref.read(expandedNoticeProvider.notifier).expand(id);
+        _markAsRead(context, ref, id);
+      },
     );
   }
-}
 
-class _TitleWithBadge extends StatelessWidget {
-  const _TitleWithBadge({required this.unreadCount});
+  Future<void> _markAllAsRead(BuildContext context, WidgetRef ref) async {
+    final failure = await ref
+        .read(noticesControllerProvider.notifier)
+        .markAllAsRead();
+    if (failure == null || !context.mounted) return;
 
-  final int unreadCount;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final languageCode = context.locale.languageCode;
-    final count = formatCount(unreadCount, languageCode);
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Flexible(
-          child: Text('notices.title'.tr(), overflow: TextOverflow.ellipsis),
-        ),
-        if (unreadCount > 0) ...[
-          SizedBox(width: context.spacing.sm),
-          Semantics(
-            label: 'notices.unreadCount'.tr(args: [count]),
-            child: ExcludeSemantics(
-              child: Badge(
-                label: Text(count),
-                backgroundColor: scheme.primary,
-                textColor: scheme.onPrimary,
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// Centers a state view but keeps pull to refresh working.
-class _RefreshableCenter extends StatelessWidget {
-  const _RefreshableCenter({required this.onRefresh, required this.child});
-
-  final Future<void> Function() onRefresh;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: LayoutBuilder(
-        builder: (context, constraints) => SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: Center(child: child),
-          ),
-        ),
-      ),
+    showSaveFailedSnackBar(
+      context,
+      messageKey: 'notices.markAllFailed',
+      onRetry: () => _markAllAsRead(context, ref),
     );
   }
 }

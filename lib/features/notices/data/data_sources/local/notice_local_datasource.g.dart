@@ -8,12 +8,9 @@ part of 'notice_local_datasource.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The box is opened in main.dart before runApp, so Hive.box is ready here.
 
 @ProviderFor(noticeLocalDataSource)
 final noticeLocalDataSourceProvider = NoticeLocalDataSourceProvider._();
-
-/// The box is opened in main.dart before runApp, so Hive.box is ready here.
 
 final class NoticeLocalDataSourceProvider
     extends
@@ -23,7 +20,6 @@ final class NoticeLocalDataSourceProvider
           NoticeLocalDataSource
         >
     with $Provider<NoticeLocalDataSource> {
-  /// The box is opened in main.dart before runApp, so Hive.box is ready here.
   NoticeLocalDataSourceProvider._()
     : super(
         from: null,

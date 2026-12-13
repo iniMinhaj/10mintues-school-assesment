@@ -1,6 +1,5 @@
-import '../../domain/entity/notice_entity.dart';
+import 'package:notice_board/features/notices/domain/entity/notice_entity.dart';
 
-/// Filter chips shown above the list.
 enum NoticeFilter {
   all('notices.filter.all'),
   unread('notices.filter.unread'),

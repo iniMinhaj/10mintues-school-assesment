@@ -15,6 +15,7 @@ Future<void> main() async {
   await EasyLocalization.ensureInitialized();
   await Hive.initFlutter();
   await Hive.openBox<dynamic>(HiveBoxes.notices);
+
   final mockDb = MockNoticeDb();
   await mockDb.loadNotices();
   DioClient.instance.interceptors.add(NoticesMockInterceptor(mockDb));
@@ -24,7 +25,10 @@ Future<void> main() async {
       supportedLocales: const [Locale('en'), Locale('bn')],
       path: 'assets/translations',
       fallbackLocale: const Locale('en'),
-      child: const ProviderScope(child: App()),
+      child: ProviderScope(
+        retry: (retryCount, error) => null,
+        child: const App(),
+      ),
     ),
   );
 }

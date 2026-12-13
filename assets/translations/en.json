@@ -1,5 +1,70 @@
 {
   "app": {
     "title": "Notices"
+  },
+  "common": {
+    "retry": "Retry"
+  },
+  "notices": {
+    "title": "Notices",
+    "markAllRead": "Mark all read",
+    "new": "New",
+    "unreadLabel": "Unread notice",
+    "unreadCount": "{} unread",
+    "loading": "Loading notices",
+    "attachment": "Attachment",
+    "saveFailed": "Couldn't mark as read",
+    "markAllFailed": "Couldn't mark all as read",
+    "filter": {
+      "all": "All",
+      "unread": "Unread",
+      "exams": "Exams",
+      "classes": "Classes",
+      "general": "General"
+    },
+    "category": {
+      "classes": "Classes",
+      "exams": "Exams",
+      "general": "General"
+    },
+    "empty": {
+      "title": "No notices yet",
+      "subtitle": "New notices from your school show up here"
+    },
+    "caughtUp": {
+      "title": "You're all caught up",
+      "subtitle": "No unread notices right now."
+    },
+    "emptyCategory": {
+      "title": "Nothing here yet",
+      "subtitle": "No notices in this category."
+    },
+    "error": {
+      "title": "Couldn't load notices"
+    }
+  },
+  "errors": {
+    "network": "Check your connection and try again.",
+    "server": "Something went wrong on our side. Please try again.",
+    "unknown": "Something went wrong. Please try again."
+  },
+  "time": {
+    "justNow": "Just now",
+    "minutesAgo": "{} min ago",
+    "hoursAgo": "{} h ago",
+    "yesterday": "Yesterday"
+  },
+  "language": {
+    "switchTo": "বাং",
+    "tooltip": "Switch to Bangla"
+  },
+  "debug": {
+    "menu": "Debug options",
+    "title": "Debug tools",
+    "subtitle": "Simulate one mock API failure",
+    "failNextLoad": "Fail next load",
+    "failNextLoadHint": "The next notices fetch returns a server error",
+    "failNextSave": "Fail next save",
+    "failNextSaveHint": "The next mark-as-read fails and is rolled back"
   }
 }

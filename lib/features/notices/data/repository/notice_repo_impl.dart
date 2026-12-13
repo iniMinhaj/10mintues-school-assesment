@@ -1,4 +1,5 @@
 import 'package:fpdart/fpdart.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:notice_board/core/error/failures.dart';
 import 'package:notice_board/features/notices/data/mapper/notice_mapper.dart';
 import 'package:notice_board/features/notices/domain/entity/notice_entity.dart';
@@ -7,6 +8,8 @@ import '../../../../core/error/error_handler.dart';
 import '../../domain/repository/notice_repository.dart';
 import '../data_sources/local/notice_local_datasource.dart';
 import '../data_sources/remote/notice_datasource.dart';
+
+part 'notice_repo_impl.g.dart';
 
 class NoticeRepositoryImpl implements NoticeRepository {
   NoticeRepositoryImpl(this.remoteDataSource, this.localDataSource);
@@ -63,3 +66,9 @@ class NoticeRepositoryImpl implements NoticeRepository {
     await localDataSource.saveReadIds(readIds);
   }
 }
+
+@Riverpod(keepAlive: true)
+NoticeRepository noticeRepository(Ref ref) => NoticeRepositoryImpl(
+  ref.watch(noticeRemoteDataSourceProvider),
+  ref.watch(noticeLocalDataSourceProvider),
+);

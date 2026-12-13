@@ -1,13 +1,14 @@
 import 'package:dio/dio.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'dio_client.dart';
+
+part 'api_client.g.dart';
 
 class ApiClient {
   final Dio _dio;
 
   ApiClient({Dio? dio}) : _dio = dio ?? DioClient.instance;
-
-  // ── GET ──────────────────────────────────────────────────────
 
   Future<Response> get(
     String endpoint, {
@@ -16,8 +17,6 @@ class ApiClient {
   }) {
     return _dio.get(endpoint, queryParameters: queryParams, options: options);
   }
-
-  // ── POST ─────────────────────────────────────────────────────
 
   Future<Response> post(
     String endpoint, {
@@ -33,3 +32,6 @@ class ApiClient {
     );
   }
 }
+
+@Riverpod(keepAlive: true)
+ApiClient apiClient(Ref ref) => ApiClient(dio: ref.watch(dioProvider));

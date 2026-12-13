@@ -1,7 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'interceptors/connectivity_interceptor.dart';
+
+part 'dio_client.g.dart';
 
 abstract final class DioClient {
   static final Dio instance = _create();
@@ -10,7 +13,6 @@ abstract final class DioClient {
     final dio = Dio(
       BaseOptions(
         connectTimeout: const Duration(seconds: 10),
-        // The mock API answers after 5s, so this must stay above that.
         receiveTimeout: const Duration(seconds: 15),
         sendTimeout: const Duration(seconds: 10),
         responseType: ResponseType.json,
@@ -21,7 +23,6 @@ abstract final class DioClient {
       ),
     );
 
-    // Runs first, so an offline device fails fast even with the mock API.
     dio.interceptors.add(ConnectivityInterceptor());
 
     if (kDebugMode) {
@@ -33,3 +34,6 @@ abstract final class DioClient {
     return dio;
   }
 }
+
+@Riverpod(keepAlive: true)
+Dio dio(Ref ref) => DioClient.instance;
